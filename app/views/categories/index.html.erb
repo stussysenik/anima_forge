@@ -1,12 +1,14 @@
 <% content_for(:title) { "Categories - AnimaForge" } %>
 
-<div class="max-w-7xl mx-auto px-6 py-12">
-  <h1 class="text-3xl font-bold tracking-tight mb-2">Categories</h1>
+<div class="max-w-7xl mx-auto px-6 py-12" data-cy="categories-page">
+  <h1 class="text-3xl font-bold tracking-tight mb-2" data-cy="page-title">Categories</h1>
   <p class="text-text-secondary mb-10">14 animation domains organized by category theory concepts.</p>
 
-  <div class="category-grid">
+  <div class="category-grid" data-cy="category-grid">
     <% @categories.each do |category| %>
       <a href="<%= category_path(category.slug) %>"
+         data-cy="category-card"
+         data-category-slug="<%= category.slug %>"
          class="group block bg-surface-raised rounded-xl p-6 border border-border-default hover:shadow-[var(--shadow-card-hover)] transition-shadow">
         <div class="flex items-start justify-between mb-3">
           <span class="text-xs font-mono text-text-muted"><%= category.position %>.</span>

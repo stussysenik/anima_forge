@@ -1,23 +1,23 @@
 <% content_for(:title) { "AnimaForge - The Algebra of Animation" } %>
 
-<div class="max-w-7xl mx-auto px-6 py-16">
+<div class="max-w-7xl mx-auto px-6 py-16" data-cy="home-page">
   <!-- Hero -->
-  <div class="max-w-3xl mb-20">
-    <h1 class="text-4xl font-bold tracking-tight mb-4">
+  <div class="max-w-3xl mb-20" data-cy="hero">
+    <h1 class="text-4xl font-bold tracking-tight mb-4" data-cy="hero-title">
       The Algebra of Animation
     </h1>
-    <p class="text-lg text-text-secondary leading-relaxed mb-8">
+    <p class="text-lg text-text-secondary leading-relaxed mb-8" data-cy="hero-subtitle">
       Learn animation through category theory. Interactive recipes in five languages
       show how primitives compose into complex systems &mdash; from GPU shaders to
       particle physics.
     </p>
-    <div class="flex gap-3">
-      <a href="<%= categories_path %>" class="inline-flex items-center px-4 py-2 bg-text-primary text-surface-raised rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
+    <div class="flex gap-3" data-cy="hero-actions">
+      <a href="<%= categories_path %>" data-cy="browse-categories-btn" class="inline-flex items-center px-4 py-2 bg-text-primary text-surface-raised rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
         Browse Categories
       </a>
       <% first_recipe = Recipe.first %>
       <% if first_recipe %>
-        <a href="<%= recipe_path(first_recipe.slug) %>" class="inline-flex items-center px-4 py-2 border border-border-default rounded-lg text-sm font-medium hover:bg-surface-sunken transition-colors">
+        <a href="<%= recipe_path(first_recipe.slug) %>" data-cy="start-recipe-btn" class="inline-flex items-center px-4 py-2 border border-border-default rounded-lg text-sm font-medium hover:bg-surface-sunken transition-colors">
           Start with Recipe 1
         </a>
       <% end %>
@@ -25,23 +25,25 @@
   </div>
 
   <!-- Category Grid -->
-  <section>
+  <section data-cy="category-section">
     <h2 class="text-sm font-medium text-text-muted uppercase tracking-wider mb-6">
       14 Categories &middot; Category Theory &rarr; Animation
     </h2>
-    <div class="category-grid">
+    <div class="category-grid" data-cy="category-grid">
       <% @categories.each do |category| %>
         <a href="<%= category_path(category.slug) %>"
+           data-cy="category-card"
+           data-category-slug="<%= category.slug %>"
            class="group block bg-surface-raised rounded-xl p-6 border border-border-default hover:shadow-[var(--shadow-card-hover)] transition-shadow">
           <div class="flex items-start justify-between mb-3">
-            <span class="text-xs font-mono text-text-muted"><%= category.position %>.</span>
+            <span class="text-xs font-mono text-text-muted" data-cy="category-number"><%= category.position %>.</span>
             <span class="w-3 h-3 rounded-full" style="background: var(--color-<%= category.color_token %>)"></span>
           </div>
-          <h3 class="font-semibold mb-1 group-hover:text-text-primary"><%= category.category_theory_name %></h3>
+          <h3 class="font-semibold mb-1 group-hover:text-text-primary" data-cy="category-name"><%= category.category_theory_name %></h3>
           <p class="text-sm text-text-secondary mb-3"><%= category.name %></p>
           <p class="text-xs text-text-muted line-clamp-2"><%= truncate(category.description, length: 120) %></p>
           <% if category.recipes.any? %>
-            <p class="text-xs text-text-muted mt-3"><%= category.recipes.size %> recipe<%= category.recipes.size == 1 ? '' : 's' %></p>
+            <p class="text-xs text-text-muted mt-3" data-cy="recipe-count"><%= category.recipes.size %> recipe<%= category.recipes.size == 1 ? '' : 's' %></p>
           <% end %>
         </a>
       <% end %>

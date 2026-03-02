@@ -1,8 +1,8 @@
 <% content_for(:title) { "#{@category.category_theory_name}: #{@category.name} - AnimaForge" } %>
 
-<div class="max-w-7xl mx-auto px-6 py-12">
+<div class="max-w-7xl mx-auto px-6 py-12" data-cy="category-page">
   <!-- Breadcrumb -->
-  <nav class="text-sm text-text-muted mb-8">
+  <nav class="text-sm text-text-muted mb-8" data-cy="breadcrumb">
     <a href="<%= categories_path %>" class="hover:text-text-secondary">Categories</a>
     <span class="mx-2">/</span>
     <span class="text-text-primary"><%= @category.category_theory_name %></span>
@@ -11,13 +11,13 @@
   <!-- Category Header -->
   <div class="max-w-3xl mb-12">
     <div class="flex items-center gap-3 mb-4">
-      <span class="w-4 h-4 rounded-full" style="background: var(--color-<%= @category.color_token %>)"></span>
+      <span class="w-4 h-4 rounded-full" data-cy="category-color" style="background: var(--color-<%= @category.color_token %>)"></span>
       <span class="text-sm font-mono text-text-muted"><%= @category.position %>.</span>
     </div>
-    <h1 class="text-3xl font-bold tracking-tight mb-2"><%= @category.category_theory_name %></h1>
-    <h2 class="text-xl text-text-secondary mb-4"><%= @category.name %></h2>
-    <p class="text-text-secondary leading-relaxed mb-4"><%= @category.description %></p>
-    <p class="text-sm font-mono text-text-muted bg-surface-sunken rounded-lg px-4 py-3">
+    <h1 class="text-3xl font-bold tracking-tight mb-2" data-cy="category-title"><%= @category.category_theory_name %></h1>
+    <h2 class="text-xl text-text-secondary mb-4" data-cy="category-subtitle"><%= @category.name %></h2>
+    <p class="text-text-secondary leading-relaxed mb-4" data-cy="category-description"><%= @category.description %></p>
+    <p class="text-sm font-mono text-text-muted bg-surface-sunken rounded-lg px-4 py-3" data-cy="math-concept">
       <%= @category.math_concept %>
     </p>
   </div>
@@ -27,14 +27,16 @@
     <h3 class="text-sm font-medium text-text-muted uppercase tracking-wider mb-4">
       Recipes (<%= @category.recipes.size %>)
     </h3>
-    <div class="space-y-3">
+    <div class="space-y-3" data-cy="recipe-list">
       <% @category.recipes.each do |recipe| %>
         <a href="<%= recipe_path(recipe.slug) %>"
+           data-cy="recipe-card"
+           data-recipe-slug="<%= recipe.slug %>"
            class="group flex items-center justify-between bg-surface-raised rounded-lg p-5 border border-border-default hover:shadow-[var(--shadow-card-hover)] transition-shadow">
           <div class="flex items-center gap-4">
             <span class="text-lg font-mono text-text-muted w-8"><%= recipe.position %></span>
             <div>
-              <h4 class="font-medium group-hover:text-text-primary"><%= recipe.title %></h4>
+              <h4 class="font-medium group-hover:text-text-primary" data-cy="recipe-title"><%= recipe.title %></h4>
               <p class="text-sm text-text-muted mt-0.5">
                 <% (recipe.tags || []).first(3).each do |tag| %>
                   <span class="inline-block mr-2"><%= tag %></span>

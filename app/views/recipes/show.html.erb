@@ -1,0 +1,168 @@
+<% content_for(:title) { "#{@recipe.title} - AnimaForge" } %>
+
+<div class="max-w-7xl mx-auto px-6 py-12">
+  <!-- Breadcrumb -->
+  <nav class="text-sm text-text-muted mb-8">
+    <a href="<%= categories_path %>" class="hover:text-text-secondary">Categories</a>
+    <span class="mx-2">/</span>
+    <a href="<%= category_path(@category.slug) %>" class="hover:text-text-secondary"><%= @category.category_theory_name %></a>
+    <span class="mx-2">/</span>
+    <span class="text-text-primary"><%= @recipe.title %></span>
+  </nav>
+
+  <!-- Recipe Header -->
+  <div class="flex items-start justify-between mb-8">
+    <div>
+      <div class="flex items-center gap-3 mb-2">
+        <span class="w-3 h-3 rounded-full" style="background: var(--color-<%= @category.color_token %>)"></span>
+        <span class="text-sm text-text-muted"><%= @category.category_theory_name %></span>
+        <span class="difficulty-badge difficulty-<%= @recipe.difficulty %>">
+          <%= %w[Beginner Intermediate Advanced][@recipe.difficulty - 1] %>
+        </span>
+      </div>
+      <h1 class="text-3xl font-bold tracking-tight"><%= @recipe.title %></h1>
+      <% if @recipe.math_notation.present? %>
+        <p class="text-sm font-mono text-text-muted mt-2 math-notation"><%= @recipe.math_notation %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Main Content: Preview + Parameters -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+    <!-- Preview Canvas (2/3 width) -->
+    <div class="lg:col-span-2">
+      <div class="preview-canvas"
+           data-controller="preview"
+           data-preview-recipe-value="<%= @recipe.preview_entry %>"
+           data-preview-type-value="<%= @recipe.preview_type %>">
+        <canvas data-preview-target="canvas" class="w-full h-full"></canvas>
+      </div>
+    </div>
+
+    <!-- Parameter Panel (1/3 width) -->
+    <div class="lg:col-span-1">
+      <div class="bg-surface-raised rounded-xl border border-border-default p-5"
+           data-controller="parameter">
+        <h3 class="text-sm font-medium text-text-muted uppercase tracking-wider mb-4">Parameters</h3>
+        <div class="param-group">
+          <% @parameters.each do |param| %>
+            <div class="space-y-1" data-parameter-target="control">
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-medium" for="param-<%= param.name %>"><%= param.label %></label>
+                <span class="text-xs font-mono text-text-muted"
+                      data-parameter-target="valueDisplay"
+                      data-param-name="<%= param.name %>">
+                  <%= param.default_value %><%= param.unit %>
+                </span>
+              </div>
+              <% case param.param_type %>
+              <% when "range" %>
+                <input type="range"
+                       id="param-<%= param.name %>"
+                       class="param-slider w-full"
+                       min="<%= param.min_value %>"
+                       max="<%= param.max_value %>"
+                       step="<%= param.step %>"
+                       value="<%= param.default_value %>"
+                       data-action="input->parameter#onChange"
+                       data-param-name="<%= param.name %>"
+                       data-param-unit="<%= param.unit %>">
+              <% when "select" %>
+                <select id="param-<%= param.name %>"
+                        class="w-full text-sm border border-border-default rounded-md px-3 py-1.5 bg-surface-raised"
+                        data-action="change->parameter#onChange"
+                        data-param-name="<%= param.name %>">
+                  <% (param.options&.dig("choices") || []).each do |choice| %>
+                    <option value="<%= choice %>" <%= 'selected' if choice == param.default_value %>><%= choice %></option>
+                  <% end %>
+                </select>
+              <% when "color" %>
+                <input type="color"
+                       id="param-<%= param.name %>"
+                       value="<%= param.default_value %>"
+                       data-action="input->parameter#onChange"
+                       data-param-name="<%= param.name %>">
+              <% when "toggle" %>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox"
+                         id="param-<%= param.name %>"
+                         class="sr-only peer"
+                         <%= 'checked' if param.default_value == 'true' %>
+                         data-action="change->parameter#onChange"
+                         data-param-name="<%= param.name %>">
+                  <div class="w-9 h-5 bg-border-default rounded-full peer peer-checked:bg-text-primary transition-colors"></div>
+                </label>
+              <% when "number" %>
+                <input type="number"
+                       id="param-<%= param.name %>"
+                       class="w-full text-sm border border-border-default rounded-md px-3 py-1.5 bg-surface-raised"
+                       min="<%= param.min_value %>"
+                       max="<%= param.max_value %>"
+                       step="<%= param.step %>"
+                       value="<%= param.default_value %>"
+                       data-action="input->parameter#onChange"
+                       data-param-name="<%= param.name %>">
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Code Panel -->
+  <section class="mb-12" data-controller="tab">
+    <div class="border-b border-border-default mb-0">
+      <div class="flex gap-0" role="tablist">
+        <% @languages.each_with_index do |lang, i| %>
+          <button role="tab"
+                  class="lang-tab"
+                  aria-selected="<%= i == 0 %>"
+                  data-action="click->tab#select"
+                  data-tab-target="tab"
+                  data-tab-index="<%= i %>">
+            <%= lang_display_name(lang) %>
+          </button>
+        <% end %>
+      </div>
+    </div>
+
+    <% @languages.each_with_index do |lang, i| %>
+      <div class="code-panel" data-tab-target="panel" data-tab-index="<%= i %>" <%= 'hidden' unless i == 0 %>>
+        <% (@code_examples[lang] || []).each do |example| %>
+          <div class="p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-medium text-text-on-dark"><%= example.label %></span>
+              <% if example.runnable && example.runtime == "lua_vm" %>
+                <button class="text-xs px-3 py-1 bg-white/10 hover:bg-white/20 text-text-on-dark rounded-md transition-colors"
+                        data-controller="lua"
+                        data-action="click->lua#run"
+                        data-lua-code-value="<%= j example.source_code %>">
+                  Run
+                </button>
+              <% end %>
+            </div>
+            <div data-controller="code-editor"
+                 data-code-editor-language-value="<%= lang %>"
+                 data-code-editor-readonly-value="true"
+                 data-code-editor-code-value="<%= j example.source_code %>">
+              <pre class="text-sm font-mono text-text-on-dark overflow-x-auto leading-relaxed"><code><%= example.source_code %></code></pre>
+            </div>
+            <% if example.explanation.present? %>
+              <p class="text-xs text-text-on-dark/60 mt-3 px-1"><%= example.explanation %></p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <!-- Concept Explanation -->
+  <% if @recipe.concept_explanation.present? %>
+    <section class="max-w-3xl mb-12">
+      <div class="prose prose-sm max-w-none">
+        <%= render_markdown(@recipe.concept_explanation) %>
+      </div>
+    </section>
+  <% end %>
+</div>

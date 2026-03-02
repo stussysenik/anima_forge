@@ -81,33 +81,37 @@ describe("The Language Gallery", () => {
   // ---------------------------------------------------------
 
   it("the visible code panel has code inside it", () => {
-    cy.get("[data-cy=code-panel] [data-tab-target=panel]")
+    // CodeMirror replaces <code> with its own DOM,
+    // so we check the editor container has content.
+    cy.get("[data-cy=code-panel-javascript] [data-cy=code-editor]")
       .first()
-      .find("code")
+      .invoke("text")
       .should("not.be.empty")
   })
 
   it("each tab has its own code (not all the same)", () => {
-    // Read the first tab's code
-    cy.get("[data-cy=code-panel] [data-tab-target=panel]")
+    // Read the JavaScript tab's text
+    // (CodeMirror may replace <code> with its own DOM,
+    //  so we read from the editor container instead.)
+    cy.get("[data-cy=code-panel-javascript] [data-cy=code-editor]")
       .first()
-      .find("code")
       .invoke("text")
-      .as("firstCode")
+      .then((jsText) => {
+        // Click the WGSL tab (the second language)
+        cy.get("[data-cy=lang-tab-wgsl]").click()
 
-    // Switch to the second tab
-    cy.get("[data-cy=language-tabs] button")
-      .eq(1)
-      .click()
+        // The WGSL panel should now be visible
+        cy.get("[data-cy=code-panel-wgsl]")
+          .should("not.have.attr", "hidden")
 
-    // Read the second tab's code
-    cy.get("[data-cy=code-panel] [data-tab-target=panel]")
-      .eq(1)
-      .find("code")
-      .invoke("text")
-      .then(function (secondCode) {
-        // They should be different
-        expect(secondCode).to.not.equal(this.firstCode)
+        // Read the WGSL editor's text
+        cy.get("[data-cy=code-panel-wgsl] [data-cy=code-editor]")
+          .first()
+          .invoke("text")
+          .then((wgslText) => {
+            // The two languages should have different code
+            expect(wgslText).to.not.equal(jsText)
+          })
       })
   })
 
@@ -178,8 +182,9 @@ describe("The Language Gallery", () => {
       cy.get("[data-cy=lang-tab-javascript]")
         .should("exist")
 
-      cy.get("[data-cy=code-panel-javascript]")
-        .find("code")
+      cy.get("[data-cy=code-panel-javascript] [data-cy=code-editor]")
+        .first()
+        .invoke("text")
         .should("not.be.empty")
     })
   })

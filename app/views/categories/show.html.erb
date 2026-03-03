@@ -56,4 +56,19 @@
   <% else %>
     <p class="text-text-muted">No recipes yet for this category.</p>
   <% end %>
+
+  <!-- Carbon DataTable (alternative structured view) -->
+  <% if @category.recipes.any? %>
+    <div class="mt-8"
+         data-controller="carbon-mount"
+         data-carbon-mount-component-value="recipe-data-table"
+         data-carbon-mount-props-value="<%= {
+           recipes: @category.recipes.map { |r|
+             { slug: r.slug, position: r.position, title: r.title, difficulty: r.difficulty, tags: r.tags }
+           },
+           categorySlug: @category.slug
+         }.to_json %>"
+         data-cy="carbon-mount-recipe-table">
+    </div>
+  <% end %>
 </div>

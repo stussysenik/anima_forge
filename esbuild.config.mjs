@@ -1,5 +1,6 @@
 import * as esbuild from "esbuild";
 import { readFile } from "fs/promises";
+import { sassPlugin } from "esbuild-sass-plugin";
 
 // Plugin: Load .wgsl files as text
 const wgslPlugin = {
@@ -31,7 +32,7 @@ const context = await esbuild.context({
   sourcemap: true,
   format: "esm",
   outfile: "app/assets/builds/application.js",
-  plugins: [wgslPlugin, luaPlugin],
+  plugins: [wgslPlugin, luaPlugin, sassPlugin()],
   loader: {
     ".js": "jsx",
     ".jsx": "jsx",

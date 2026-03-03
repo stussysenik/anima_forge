@@ -1,0 +1,12 @@
+// Carbon Design System — scoped wrapper styles
+// Pre-compiled CSS is loaded via JS import in carbon_mount_controller
+// This file provides any additional Carbon overrides
+
+.cds--scope {
+  // Ensure Carbon components blend with AnimaForge's dark theme
+  --cds-background: transparent;
+}
+
+[data-carbon-portal] {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}

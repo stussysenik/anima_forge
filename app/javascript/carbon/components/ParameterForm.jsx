@@ -1,0 +1,112 @@
+import React, { useState, useCallback } from "react";
+import { Slider, Toggle, Select, SelectItem, NumberInput, TextInput } from "@carbon/react";
+
+export default function ParameterForm({ parameters = [], onParameterChange }) {
+  const [values, setValues] = useState(() => {
+    const initial = {};
+    parameters.forEach((p) => {
+      initial[p.name] = p.default_value;
+    });
+    return initial;
+  });
+
+  const handleChange = useCallback(
+    (name, value) => {
+      setValues((prev) => ({ ...prev, [name]: value }));
+      if (onParameterChange) {
+        onParameterChange(name, value);
+      }
+      // Dispatch custom event so Stimulus controllers can react
+      window.dispatchEvent(
+        new CustomEvent("carbon:parameter-change", {
+          detail: { name, value },
+        })
+      );
+    },
+    [onParameterChange]
+  );
+
+  return (
+    <div className="space-y-4" data-cy="carbon-parameter-form">
+      {parameters.map((param) => {
+        switch (param.param_type) {
+          case "range":
+            return (
+              <Slider
+                key={param.name}
+                id={`carbon-param-${param.name}`}
+                labelText={param.label}
+                min={Number(param.min_value) || 0}
+                max={Number(param.max_value) || 100}
+                step={Number(param.step) || 1}
+                value={Number(values[param.name])}
+                onChange={({ value }) => handleChange(param.name, value)}
+                data-cy={`carbon-param-${param.name}`}
+              />
+            );
+
+          case "toggle":
+            return (
+              <Toggle
+                key={param.name}
+                id={`carbon-param-${param.name}`}
+                labelText={param.label}
+                labelA="Off"
+                labelB="On"
+                toggled={values[param.name] === "true" || values[param.name] === true}
+                onToggle={(checked) => handleChange(param.name, checked)}
+                data-cy={`carbon-param-${param.name}`}
+              />
+            );
+
+          case "select":
+            return (
+              <Select
+                key={param.name}
+                id={`carbon-param-${param.name}`}
+                labelText={param.label}
+                value={values[param.name]}
+                onChange={(e) => handleChange(param.name, e.target.value)}
+                data-cy={`carbon-param-${param.name}`}
+              >
+                {(param.options?.choices || []).map((choice) => (
+                  <SelectItem key={choice} value={choice} text={choice} />
+                ))}
+              </Select>
+            );
+
+          case "color":
+            return (
+              <TextInput
+                key={param.name}
+                id={`carbon-param-${param.name}`}
+                labelText={param.label}
+                type="color"
+                value={values[param.name]}
+                onChange={(e) => handleChange(param.name, e.target.value)}
+                data-cy={`carbon-param-${param.name}`}
+              />
+            );
+
+          case "number":
+            return (
+              <NumberInput
+                key={param.name}
+                id={`carbon-param-${param.name}`}
+                label={param.label}
+                min={Number(param.min_value) || 0}
+                max={Number(param.max_value) || 1000}
+                step={Number(param.step) || 1}
+                value={Number(values[param.name])}
+                onChange={(e, { value }) => handleChange(param.name, value)}
+                data-cy={`carbon-param-${param.name}`}
+              />
+            );
+
+          default:
+            return null;
+        }
+      })}
+    </div>
+  );
+}

@@ -175,4 +175,18 @@
       </div>
     </section>
   <% end %>
+
+  <!-- Carbon Parameter Form (structured alternative) -->
+  <% if @parameters.any? %>
+    <section class="max-w-xl mb-12">
+      <h3 class="text-sm font-medium text-text-muted uppercase tracking-wider mb-4">Carbon Controls</h3>
+      <div data-controller="carbon-mount"
+           data-carbon-mount-component-value="parameter-form"
+           data-carbon-mount-props-value="<%= {
+             parameters: @parameters.map { |p| p.to_stimulus_data }
+           }.to_json %>"
+           data-cy="carbon-mount-parameter-form">
+      </div>
+    </section>
+  <% end %>
 </div>

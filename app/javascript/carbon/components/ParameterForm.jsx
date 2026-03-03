@@ -1,5 +1,26 @@
 import React, { useState, useCallback } from "react";
 import { Slider, Toggle, Select, SelectItem, NumberInput, TextInput } from "@carbon/react";
+import { z } from "zod";
+
+// Zod validation for parameter values before dispatch
+const paramValidators = {
+  range: (param) =>
+    z.number().min(Number(param.min_value)).max(Number(param.max_value)),
+  number: (param) =>
+    z.number()
+      .min(param.min_value != null ? Number(param.min_value) : -Infinity)
+      .max(param.max_value != null ? Number(param.max_value) : Infinity),
+  select: (param) =>
+    z.string().refine((v) => (param.options?.choices || []).includes(v)),
+  color: () => z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  toggle: () => z.boolean(),
+};
+
+function validateParam(param, value) {
+  const validator = paramValidators[param.param_type];
+  if (!validator) return { success: true, data: value };
+  return validator(param).safeParse(value);
+}
 
 export default function ParameterForm({ parameters = [], onParameterChange }) {
   const [values, setValues] = useState(() => {
@@ -9,9 +30,23 @@ export default function ParameterForm({ parameters = [], onParameterChange }) {
     });
     return initial;
   });
+  const [errors, setErrors] = useState({});
 
   const handleChange = useCallback(
     (name, value) => {
+      const param = parameters.find((p) => p.name === name);
+      const result = param ? validateParam(param, value) : { success: true };
+
+      if (!result.success) {
+        setErrors((prev) => ({ ...prev, [name]: "Invalid value" }));
+        return;
+      }
+
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
       setValues((prev) => ({ ...prev, [name]: value }));
       if (onParameterChange) {
         onParameterChange(name, value);
@@ -23,7 +58,7 @@ export default function ParameterForm({ parameters = [], onParameterChange }) {
         })
       );
     },
-    [onParameterChange]
+    [onParameterChange, parameters]
   );
 
   return (

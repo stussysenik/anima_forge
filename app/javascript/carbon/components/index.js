@@ -6,6 +6,7 @@ const registry = {
   "parameter-form": () => import("./ParameterForm.jsx"),
   "category-nav": () => import("./CategoryNav.jsx"),
   "notification-banner": () => import("./NotificationBanner.jsx"),
+  "ai-suggestion-panel": () => import("./AiSuggestionPanel.jsx"),
 };
 
 export async function loadComponent(name) {

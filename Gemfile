@@ -40,6 +40,9 @@ gem "thruster", require: false
 # Markdown rendering for concept explanations
 gem "redcarpet"
 
+# HTTP client for AI service proxy
+gem "faraday"
+
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "bundler-audit", require: false

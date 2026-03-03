@@ -42,3 +42,9 @@
 # Cypress artifacts
 /cypress/videos
 /cypress/screenshots
+
+# Python
+python/__pycache__
+python/**/__pycache__
+python/.venv
+python/.env

@@ -11,5 +11,11 @@ Rails.application.routes.draw do
     resources :categories, only: [:index, :show], param: :slug, as: :api_v1_categories
     resources :recipes, only: [:index, :show], param: :slug, as: :api_v1_recipes
     resources :learning_paths, only: [:index], as: :api_v1_learning_paths
+
+    # AI proxy routes — forwarded to Python FastAPI service
+    post "ai/suggest-recipe", to: "ai#suggest_recipe"
+    post "ai/generate-code", to: "ai#generate_code"
+    post "ai/recommend-paths", to: "ai#recommend_paths"
+    post "ai/explain-concept", to: "ai#explain_concept"
   end
 end

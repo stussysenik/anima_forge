@@ -1,5 +1,8 @@
 # AnimaForge
 
+![Demo](demo.gif)
+
+
 > **The Algebra of Animation** — Learn animation through category theory.
 
 [![Ruby](https://img.shields.io/badge/Ruby-4.0-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
